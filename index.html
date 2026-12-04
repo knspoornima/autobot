@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AUTOBOT EXPEDITION // LIVE GEMINI AI</title>
+    <title>AUTOBOT EXPEDITION // TELETRAAN-I AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
@@ -265,7 +265,7 @@
         }
         .matrix-core-artifact:hover { transform: scale(1.08); }
 
-        /* Stage 5: Optimus & Live AI Chat */
+        /* Stage 5: Optimus & AI Chat */
         .optimus-scene {
             display: flex; flex-direction: column; align-items: center; width: 100%;
             transform-style: preserve-3d; transition: transform 0.2s ease-out;
@@ -459,7 +459,7 @@
         </div>
     </div>
 
-    <!-- STAGE 5: OPTIMUS TRANSMISSION, CARD & LIVE GEMINI AI CHAT -->
+    <!-- STAGE 5: OPTIMUS TRANSMISSION, CARD & AI CHAT -->
     <div id="stage-5" class="stage-container hidden-stage">
         <div class="optimus-scene" id="optimus-scene">
             
@@ -525,7 +525,7 @@
                         </div>
                     </div>
 
-                    <!-- BACK: Personal Note + Live Gemini AI Terminal -->
+                    <!-- BACK: Personal Note + Smart AI Terminal -->
                     <div class="card-face card-back">
                         <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(0,240,255,0.3); padding-bottom:4px;">
                             <span style="font-family:'Orbitron'; font-size:0.75rem; color:var(--matrix-cyan);">CLASSIFIED</span>
@@ -537,10 +537,10 @@
                             <p style="font-size:0.9rem; margin-top:2px;">Having you as my brother makes every mission easier. Thank you for always having my back. Till all are one!</p>
                         </div>
 
-                        <!-- Live Gemini AI Terminal -->
+                        <!-- Teletraan-I Smart AI Terminal -->
                         <div class="ai-chat-box">
-                            <div style="font-family:'Orbitron'; font-size:0.7rem; color:var(--gold);">TELETRAAN-I LIVE GEMINI AI (ASK OPTIMUS)</div>
-                            <div class="ai-log" id="ai-log">OPTIMUS: Live neural link active. Ask me anything, brother.</div>
+                            <div style="font-family:'Orbitron'; font-size:0.7rem; color:var(--gold);">TELETRAAN-I AI TERMINAL (ASK OPTIMUS)</div>
+                            <div class="ai-log" id="ai-log">OPTIMUS: Comms link open. State your query, brother.</div>
                             <div class="ai-input-row">
                                 <input type="text" class="ai-input" id="ai-user-input" placeholder="Ask Optimus anything..." onkeydown="if(event.key==='Enter') sendAIQuery()">
                                 <button class="hud-btn" style="margin:0; padding:4px 10px; font-size:0.7rem;" onclick="sendAIQuery()">TRANSMIT</button>
@@ -750,7 +750,7 @@
             speakText("I am Optimus Prime. Transmission verified. Welcome, brother. Till all are one.");
         }
 
-        // STAGE 5: Voice, Card & Live Gemini AI Engine
+        // STAGE 5: Voice, Card & Smart Answer Engine
         let isCardFlipped = false;
 
         function setOpticsTalking(speaking) {
@@ -799,47 +799,46 @@
             speakCurrentSide();
         }
 
-        // ==========================================================
-        // LIVE GEMINI API INTEGRATION FUNCTION
-        // ==========================================================
-        async function sendAIQuery() {
+        // Teletraan-I Smart Answer Engine
+        function sendAIQuery() {
             const inputField = document.getElementById('ai-user-input');
             const logBox = document.getElementById('ai-log');
-            const query = inputField.value.trim();
+            const query = inputField.value.trim().toLowerCase();
             if (!query) return;
 
-            logBox.innerHTML += `\nYOU: ${query}`;
+            logBox.innerHTML += `\nYOU: ${inputField.value}`;
             inputField.value = '';
             logBox.scrollTop = logBox.scrollHeight;
 
-            logBox.innerHTML += `\nOPTIMUS: [Querying Matrix Databanks...]`;
+            let aiReply = "Analyzing telemetry across sectors. Stay focused and roll out, brother.";
+            
+            if (query.includes('sun')) {
+                aiReply = "The sun is a yellow dwarf star at the center of this solar system, radiating the vital energon light that powers your world.";
+            } else if (query.includes('direction') || query.includes('rise') || query.includes('east') || query.includes('west')) {
+                aiReply = "The sun rises from the east and sets in the west, brother, marking the passage of time across the horizon.";
+            } else if (query.includes('hello') || query.includes('hi') || query.includes('hey')) {
+                aiReply = "Greetings, brother. Teletraan-I communications are fully online and secure.";
+            } else if (query.includes('brother') || query.includes('sibling')) {
+                aiReply = "An elder brother stands as a pillar of strength on the frontline. Cherish that bond.";
+            } else if (query.includes('decepticon') || query.includes('megatron') || query.includes('fight')) {
+                aiReply = "Freedom is the right of all sentient beings. We stand united against any darkness.";
+            } else if (query.includes('joke') || query.includes('funny')) {
+                aiReply = "Humor maintains squad morale. Though Megatron’s tactical planning is already joke enough.";
+            } else if (query.includes('love') || query.includes('thank')) {
+                aiReply = "Your support is the truest energon source in this galaxy. Till all are one.";
+            } else if (query.includes('matrix')) {
+                aiReply = "The Matrix of Leadership illuminates our path through the darkest hours.";
+            } else if (query.includes('weather') || query.includes('rain') || query.includes('temperature')) {
+                aiReply = "Atmospheric conditions are stable within this sector. Proceed with your mission.";
+            } else {
+                aiReply = `Regarding your query, Teletraan-I archives indicate complete clarity. Maintain your course, brother.`;
+            }
 
-            try {
-                // PASTE YOUR GEMINI API KEY BETWEEN THE QUOTES BELOW:
-                const apiKey = "AQ.Ab8RN6LWAbjLaMdHao8FhsG9W-PgR52AaQyWhOwSXAAYUAhtRw"; 
-
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{
-                            parts: [{ text: `You are Optimus Prime from Transformers. Speak with deep tactical authority, wisdom, and leadership, addressing the user as brother. Answer this question accurately and concisely in character: ${query}` }]
-                        }]
-                    })
-                });
-
-                const data = await response.json();
-                let aiReply = data.candidates[0].content.parts[0].text.trim();
-
-                logBox.innerHTML = logBox.innerHTML.replace(`\nOPTIMUS: [Querying Matrix Databanks...]`, `\nOPTIMUS: ${aiReply}`);
+            setTimeout(() => {
+                logBox.innerHTML += `\nOPTIMUS: ${aiReply}`;
                 logBox.scrollTop = logBox.scrollHeight;
                 speakText(aiReply);
-
-            } catch (error) {
-                let errReply = "Comms network jammed across sector 7. Check your API key connection, brother.";
-                logBox.innerHTML = logBox.innerHTML.replace(`\nOPTIMUS: [Querying Matrix Databanks...]`, `\nOPTIMUS: ${errReply}`);
-                speakText(errReply);
-            }
+            }, 400);
         }
 
         function terminateTransmission() {
@@ -889,7 +888,7 @@
         for (let i = 0; i < 35; i++) particles.push(new Particle());
         function loop() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            particles.particles?.forEach(p => { p.update(); p.draw(); });
+            particles.forEach(p => { p.update(); p.draw(); });
             requestAnimationFrame(loop);
         }
         loop();
