@@ -800,45 +800,41 @@
         }
 
         // Teletraan-I Smart Answer Engine
-        function sendAIQuery() {
+        // LIVE AI ENGINE (ANSWERS ANY PROMPT)
+        async function sendAIQuery() {
             const inputField = document.getElementById('ai-user-input');
             const logBox = document.getElementById('ai-log');
-            const query = inputField.value.trim().toLowerCase();
-            if (!query) return;
+            const rawQuery = inputField.value.trim();
+            if (!rawQuery) return;
 
-            logBox.innerHTML += `\nYOU: ${inputField.value}`;
+            logBox.innerHTML += `\nYOU: ${rawQuery}`;
             inputField.value = '';
             logBox.scrollTop = logBox.scrollHeight;
 
-            let aiReply = "Analyzing telemetry across sectors. Stay focused and roll out, brother.";
-            
-            if (query.includes('sun')) {
-                aiReply = "The sun is a yellow dwarf star at the center of this solar system, radiating the vital energon light that powers your world.";
-            } else if (query.includes('direction') || query.includes('rise') || query.includes('east') || query.includes('west')) {
-                aiReply = "The sun rises from the east and sets in the west, brother, marking the passage of time across the horizon.";
-            } else if (query.includes('hello') || query.includes('hi') || query.includes('hey')) {
-                aiReply = "Greetings, brother. Teletraan-I communications are fully online and secure.";
-            } else if (query.includes('brother') || query.includes('sibling')) {
-                aiReply = "An elder brother stands as a pillar of strength on the frontline. Cherish that bond.";
-            } else if (query.includes('decepticon') || query.includes('megatron') || query.includes('fight')) {
-                aiReply = "Freedom is the right of all sentient beings. We stand united against any darkness.";
-            } else if (query.includes('joke') || query.includes('funny')) {
-                aiReply = "Humor maintains squad morale. Though Megatron’s tactical planning is already joke enough.";
-            } else if (query.includes('love') || query.includes('thank')) {
-                aiReply = "Your support is the truest energon source in this galaxy. Till all are one.";
-            } else if (query.includes('matrix')) {
-                aiReply = "The Matrix of Leadership illuminates our path through the darkest hours.";
-            } else if (query.includes('weather') || query.includes('rain') || query.includes('temperature')) {
-                aiReply = "Atmospheric conditions are stable within this sector. Proceed with your mission.";
-            } else {
-                aiReply = `Regarding your query, Teletraan-I archives indicate complete clarity. Maintain your course, brother.`;
-            }
+            const thinkingLine = `\nOPTIMUS: [Querying Teletraan-I Databanks...]`;
+            logBox.innerHTML += thinkingLine;
+            logBox.scrollTop = logBox.scrollHeight;
 
-            setTimeout(() => {
-                logBox.innerHTML += `\nOPTIMUS: ${aiReply}`;
+            try {
+                const systemPrompt = "You are Optimus Prime from Transformers. Answer any question accurately, clearly, and concisely (2 to 3 sentences max) in character, addressing the user as brother.";
+                const endpoint = `https://text.pollinations.ai/${encodeURIComponent(rawQuery)}?system=${encodeURIComponent(systemPrompt)}&model=openai`;
+
+                const response = await fetch(endpoint);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const aiReply = (await response.text()).trim() || "Signal received, brother, though my databanks returned a blank reading. Try asking again.";
+
+                logBox.innerHTML = logBox.innerHTML.replace(thinkingLine, `\nOPTIMUS: ${aiReply}`);
                 logBox.scrollTop = logBox.scrollHeight;
                 speakText(aiReply);
-            }, 400);
+            } catch (err) {
+                const errReply = "Comms link hit static, brother. Check your connection and try transmitting again.";
+                logBox.innerHTML = logBox.innerHTML.replace(thinkingLine, `\nOPTIMUS: ${errReply}`);
+                logBox.scrollTop = logBox.scrollHeight;
+                speakText(errReply);
+            }
         }
 
         function terminateTransmission() {
