@@ -802,80 +802,67 @@
         // Teletraan-I Smart Answer Engine
         // LIVE AI ENGINE (ANSWERS ANY PROMPT)
         async function sendAIQuery() {
-            const inputField = document.getElementById('ai-user-input');
+           const inputField = document.getElementById('ai-user-input');
             const logBox = document.getElementById('ai-log');
             const rawQuery = inputField.value.trim();
             if (!rawQuery) return;
+
+            const GROQ_API_KEY = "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";
 
             logBox.innerHTML += `\nYOU: ${rawQuery}`;
             inputField.value = '';
             logBox.scrollTop = logBox.scrollHeight;
 
-            const thinkingLine = `\nOPTIMUS: [Querying Teletraan-I Databanks...]`;
+            const thinkingLine = `\nOPTIMUS: [Querying Teletraan-I Neural Core...]`;
             logBox.innerHTML += thinkingLine;
             logBox.scrollTop = logBox.scrollHeight;
 
-            function finishReply(replyText) {
-                const cleanReply = (replyText || "").trim() || "Signal received, brother. State your next query.";
-                logBox.innerHTML = logBox.innerHTML.replace(thinkingLine, `\nOPTIMUS: ${cleanReply}`);
+            // Keep short conversation history so Optimus remembers follow-up questions
+            if (!window.optimusHistory) {
+                window.optimusHistory = [
+                    {
+                        role: "system",
+                        content: "You are Optimus Prime, leader of the Autobots from Transformers. Talk naturally like an intelligent, helpful AI assistant—answer any question, joke, math problem, trivia, or open-ended topic accurately and clearly in 2 to 4 sentences, speaking with heroic warmth and addressing the user as brother."
+                    }
+                ];
+            }
+            window.optimusHistory.push({ role: "user", content: rawQuery });
+            if (window.optimusHistory.length > 11) {
+                window.optimusHistory = [window.optimusHistory[0], ...window.optimusHistory.slice(-10)];
+            }
+
+            try {
+                const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${GROQ_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "llama-3.3-70b-versatile",
+                        messages: window.optimusHistory,
+                        temperature: 0.7,
+                        max_tokens: 220
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data?.error?.message || `HTTP ${response.status}`);
+                }
+
+                const aiReply = data.choices[0].message.content.trim();
+                window.optimusHistory.push({ role: "assistant", content: aiReply });
+
+                logBox.innerHTML = logBox.innerHTML.replace(thinkingLine, `\nOPTIMUS: ${aiReply}`);
                 logBox.scrollTop = logBox.scrollHeight;
-                speakText(cleanReply);
+                speakText(aiReply);
+            } catch (err) {
+                const errReply = `Comms interference detected, brother (${err.message}). Check your Groq API key and try again.`;
+                logBox.innerHTML = logBox.innerHTML.replace(thinkingLine, `\nOPTIMUS: ${errReply}`);
+                logBox.scrollTop = logBox.scrollHeight;
+                speakText(errReply);
             }
-
-            try {
-                const systemPrompt = "You are Optimus Prime from Transformers. Answer concisely (1 to 3 sentences) in character, addressing the user as brother.";
-                const pollUrl = `https://text.pollinations.ai/${encodeURIComponent(rawQuery)}?system=${encodeURIComponent(systemPrompt)}&model=openai`;
-
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 5000);
-                const res = await fetch(pollUrl, { signal: controller.signal });
-                clearTimeout(timer);
-
-                if (res.ok) {
-                    const text = (await res.text()).trim();
-                    if (text && !text.toLowerCase().includes("error") && text.length < 1200) {
-                        finishReply(text);
-                        return;
-                    }
-                }
-            } catch (_) {
-                // Fall through to Wikipedia / local handler
-            }
-
-            const qLower = rawQuery.toLowerCase();
-            const rangeMatch = qLower.match(/(?:from\s*)?(-?\d+)\s*(?:to|-)\s*(-?\d+)/);
-            if (rangeMatch) {
-                const start = parseInt(rangeMatch[1], 10);
-                const end = parseInt(rangeMatch[2], 10);
-                if (Math.abs(end - start) <= 50) {
-                    const nums = [];
-                    const step = start <= end ? 1 : -1;
-                    for (let n = start; step > 0 ? n <= end : n >= end; n += step) nums.push(n);
-                    finishReply(`Scanning numerical sequence, brother: ${nums.join(", ")}.`);
-                    return;
-                }
-            }
-
-            try {
-                const searchTerm = rawQuery
-                    .replace(/^(who|what|where|when|why|how|tell me about|let me know|can you)\s+(is|are|was|were|the|a|an)?\s*/i, "")
-                    .trim() || rawQuery;
-
-                const wikiUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(searchTerm)}`;
-                const wikiRes = await fetch(wikiUrl);
-                if (wikiRes.ok) {
-                    const wikiData = await wikiRes.json();
-                    if (wikiData.extract) {
-                        const shortFact = wikiData.extract.split(". ").slice(0, 2).join(". ").replace(/\.$/, "") + ".";
-                        finishReply(`${shortFact} Stay vigilant, brother.`);
-                        return;
-                    }
-                }
-            } catch (_) {
-                // Fall through to final message
-            }
-
-            finishReply(`I have logged "${rawQuery}" into Teletraan-I, brother. Ask another question or test a topic and we will keep rolling out.`);
         }
 
         function terminateTransmission() {
